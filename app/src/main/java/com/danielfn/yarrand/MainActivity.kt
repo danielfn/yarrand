@@ -84,12 +84,42 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupSwipeRefresh() {
         binding.swipeRefresh.setOnRefreshListener {
-            binding.webView.reload()
+            refreshYarrFeeds()
         }
         binding.swipeRefresh.setColorSchemeResources(
             R.color.primary,
             R.color.secondary
         )
+    }
+    
+    private fun refreshYarrFeeds() {
+        // Call the Yarr API directly to refresh feeds
+        // This triggers the refresh functionality without needing UI interaction
+        val serverUrl = preferences.getServerUrl()
+        binding.webView.evaluateJavascript("""
+            (function() {
+                fetch('$serverUrl/api/feeds/refresh', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-By': 'yarr'
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Refresh was successful, reload the page to show updated feeds
+                        window.location.reload();
+                    } else {
+                        window.AndroidRefreshComplete && window.AndroidRefreshComplete.onComplete();
+                    }
+                })
+                .catch(error => {
+                    console.error('Refresh failed:', error);
+                    window.AndroidRefreshComplete && window.AndroidRefreshComplete.onComplete();
+                });
+                return true;
+            })();
+        """.trimIndent(), null)
     }
 
     private fun loadYarrUrl() {
@@ -123,7 +153,7 @@ class MainActivity : AppCompatActivity() {
                 true
             }
             R.id.action_refresh -> {
-                binding.webView.reload()
+                refreshYarrFeeds()
                 true
             }
             R.id.action_home -> {
