@@ -93,11 +93,24 @@ class MainActivity : AppCompatActivity() {
     }
     
     private fun refreshYarrFeeds() {
-        // Call the Yarr API directly to refresh feeds
-        // This triggers the refresh functionality without needing UI interaction
+        // Call the Yarr API to refresh feeds, then poll /api/status until running==0
         val serverUrl = preferences.getServerUrl()
         binding.webView.evaluateJavascript("""
             (function() {
+                function pollStatus() {
+                    fetch('$serverUrl/api/status')
+                        .then(resp => resp.json())
+                        .then(data => {
+                            if (data.running === 0) {
+                                window.location.reload();
+                            } else {
+                                setTimeout(pollStatus, 1000);
+                            }
+                        })
+                        .catch(() => {
+                            setTimeout(pollStatus, 1000);
+                        });
+                }
                 fetch('$serverUrl/api/feeds/refresh', {
                     method: 'POST',
                     headers: {
@@ -107,8 +120,7 @@ class MainActivity : AppCompatActivity() {
                 })
                 .then(response => {
                     if (response.ok) {
-                        // Refresh was successful, reload the page to show updated feeds
-                        window.location.reload();
+                        pollStatus();
                     } else {
                         window.AndroidRefreshComplete && window.AndroidRefreshComplete.onComplete();
                     }
