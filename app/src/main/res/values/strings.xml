@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Yarrand</string>
+
+    <!-- Menu -->
+    <string name="menu_settings">Settings</string>
+    <string name="menu_refresh">Refresh</string>
+    <string name="menu_home">Home</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="server_url_hint">Yarr Server URL</string>
+    <string name="server_url_help">Enter the URL of your Yarr server (e.g., https://feeds.example.com)</string>
+    <string name="test_connection">Test Connection</string>
+    <string name="save_settings">Save Settings</string>
+    <string name="settings_saved">Settings saved successfully</string>
+    <string name="appearance">Appearance</string>
+    <string name="dark_mode">Force Dark Mode</string>
+    <string name="dark_mode_help">Forces dark theme in the WebView if supported</string>
+
+    <!-- Errors -->
+    <string name="error_url_empty">Please enter a server URL</string>
+    <string name="error_url_invalid">Please enter a valid URL starting with http:// or https://</string>
+    <string name="error_loading_page">Error loading page: %s</string>
+    <string name="configure_server_url_first">Please configure your Yarr server URL in settings</string>
+    <string name="external_link_blocked">External links are blocked for security</string>
+    <string name="test_connection_info">Testing connection to: %s\nCheck if you can access it in your browser</string>
+</resources>

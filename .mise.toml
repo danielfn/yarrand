@@ -1,0 +1,5 @@
+[tools]
+java = "17"
+
+# Android SDK should be installed via Android Studio or sdkmanager
+# Gradle wrapper is included in the project

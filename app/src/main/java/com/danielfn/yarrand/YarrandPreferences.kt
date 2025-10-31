@@ -1,0 +1,34 @@
+package com.danielfn.yarrand
+
+import android.content.Context
+import android.content.SharedPreferences
+
+class YarrandPreferences(context: Context) {
+    private val preferences: SharedPreferences = context.getSharedPreferences(
+        PREFS_NAME,
+        Context.MODE_PRIVATE
+    )
+
+    companion object {
+        private const val PREFS_NAME = "yarrand_prefs"
+        private const val KEY_SERVER_URL = "server_url"
+        private const val KEY_DARK_MODE = "dark_mode"
+        private const val DEFAULT_URL = ""
+    }
+
+    fun getServerUrl(): String {
+        return preferences.getString(KEY_SERVER_URL, DEFAULT_URL) ?: DEFAULT_URL
+    }
+
+    fun setServerUrl(url: String) {
+        preferences.edit().putString(KEY_SERVER_URL, url.trim()).apply()
+    }
+
+    fun isDarkModeEnabled(): Boolean {
+        return preferences.getBoolean(KEY_DARK_MODE, false)
+    }
+
+    fun setDarkMode(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_DARK_MODE, enabled).apply()
+    }
+}
