@@ -9,6 +9,7 @@ import android.view.MenuItem
 import android.view.View
 import android.webkit.*
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.webkit.WebSettingsCompat
@@ -30,6 +31,7 @@ class MainActivity : AppCompatActivity() {
         setupToolbar()
         setupWebView()
         setupSwipeRefresh()
+        setupBackPressHandler()
         loadYarrUrl()
     }
 
@@ -132,12 +134,43 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onBackPressed() {
-        if (binding.webView.canGoBack()) {
-            binding.webView.goBack()
-        } else {
-            super.onBackPressed()
-        }
+    private fun setupBackPressHandler() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // Try to navigate back within Yarr's SPA by clicking the appropriate back button
+                binding.webView.evaluateJavascript("""
+                    (function() {
+                        // Helper to check if element is visible
+                        function isVisible(el) {
+                            return el && el.offsetParent !== null;
+                        }
+                        
+                        // Check if we're in article reading view (close button exists and is visible)
+                        const closeButton = document.querySelector('button[title="Close Article"]');
+                        if (isVisible(closeButton)) {
+                            closeButton.click();
+                            return true;
+                        }
+                        
+                        // Check if we're in feed articles view (show feeds button exists and is visible)
+                        const showFeedsButton = document.querySelector('button[title="Show Feeds"]');
+                        if (isVisible(showFeedsButton)) {
+                            showFeedsButton.click();
+                            return true;
+                        }
+                        
+                        // We're in the main feeds list, can't go back further
+                        return false;
+                    })();
+                """.trimIndent()) { result ->
+                    // If result is "true", we handled back within the SPA, do nothing more
+                    // If result is "false", we're at the top level and should exit
+                    if (result == "false" || result == null) {
+                        finish()
+                    }
+                }
+            }
+        })
     }
 
     override fun onResume() {

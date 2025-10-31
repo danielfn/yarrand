@@ -19,6 +19,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden"
+            android:enableOnBackInvokedCallback="true"
             android:theme="@style/Theme.Yarrand">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
