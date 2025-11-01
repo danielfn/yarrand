@@ -1,8 +1,8 @@
 # Project Status
 
-## Current Version: 0.2.0
+## Current Version: 0.3.0
 
-**Status**: ✅ SPA Navigation & Feed Refresh Complete
+**Status**: ✅ Release Build Signing Complete
 
 ## Implemented Features
 
@@ -16,6 +16,16 @@
 - ✅ Session persistence via cookies
 - ✅ Pull-to-refresh functionality with API integration
 - ✅ Progress indicator during page load
+
+### Build & Release
+
+- ✅ APK signing with keystore support
+- ✅ Automated build process via Makefile
+- ✅ Release and debug APK generation
+- ✅ Direct installation to connected device (`make install-release`)
+- ✅ Environment-based keystore credentials
+- ✅ Build script with password prompts (`build-release.sh`)
+- ✅ Reproducible builds and releases
 
 ### UI/UX
 
@@ -31,6 +41,8 @@
 - ✅ External link blocking
 - ✅ Navigation restricted to configured server
 - ✅ Secure cookie handling
+- ✅ Cryptographic signing of release APKs
+- ✅ Keystore protection (not committed to version control)
 
 ### Configuration
 
