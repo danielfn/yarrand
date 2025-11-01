@@ -38,7 +38,7 @@
 ### Security
 
 - ✅ HTTPS/HTTP support with cleartext traffic for local dev
-- ✅ External link blocking
+- ✅ External link handling (configurable - open in browser by default or block)
 - ✅ Navigation restricted to configured server
 - ✅ Secure cookie handling
 - ✅ Cryptographic signing of release APKs
@@ -49,6 +49,7 @@
 - ✅ SharedPreferences-based settings storage
 - ✅ Server URL validation
 - ✅ Dark mode toggle
+- ✅ Block external links toggle (disabled by default)
 - ✅ Settings persistence across app restarts
 
 ## Project Structure
