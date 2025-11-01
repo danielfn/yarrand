@@ -1,8 +1,8 @@
 # Project Status
 
-## Current Version: 0.3.0
+## Current Version: 0.3.1
 
-**Status**: ✅ Release Build Signing Complete
+**Status**: ✅ Release Automation Complete
 
 ## Implemented Features
 
