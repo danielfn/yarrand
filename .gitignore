@@ -28,6 +28,9 @@ release/
 
 # Signing files
 .signing/
+keystore.jks
+key.properties
+*.keystore
 *.jks
 *.keystore
 
