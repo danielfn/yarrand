@@ -17,6 +17,19 @@ import androidx.webkit.WebViewFeature
 import com.danielfn.yarrand.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
+    // Interface for JS to call with refresh status
+    inner class RefreshStatusInterface {
+        @android.webkit.JavascriptInterface
+        fun onStatusUpdate(pending: Int) {
+            runOnUiThread {
+                if (pending > 0) {
+                    Toast.makeText(this@MainActivity, "Refreshing feeds... $pending pending", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this@MainActivity, "Refreshing finished", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
     private lateinit var binding: ActivityMainBinding
     private lateinit var preferences: YarrandPreferences
 
@@ -45,6 +58,7 @@ class MainActivity : AppCompatActivity() {
         binding.webView.apply {
             webViewClient = YarrandWebViewClient()
             webChromeClient = YarrandWebChromeClient()
+            addJavascriptInterface(RefreshStatusInterface(), "AndroidRefreshStatus")
 
             settings.apply {
                 javaScriptEnabled = true
@@ -91,7 +105,7 @@ class MainActivity : AppCompatActivity() {
             R.color.secondary
         )
     }
-    
+
     private fun refreshYarrFeeds() {
         // Call the Yarr API to refresh feeds, then poll /api/status until running==0
         val serverUrl = preferences.getServerUrl()
@@ -101,6 +115,9 @@ class MainActivity : AppCompatActivity() {
                     fetch('$serverUrl/api/status')
                         .then(resp => resp.json())
                         .then(data => {
+                            if (window.AndroidRefreshStatus && typeof window.AndroidRefreshStatus.onStatusUpdate === 'function') {
+                                window.AndroidRefreshStatus.onStatusUpdate(data.running);
+                            }
                             if (data.running === 0) {
                                 window.location.reload();
                             } else {
@@ -186,21 +203,21 @@ class MainActivity : AppCompatActivity() {
                         function isVisible(el) {
                             return el && el.offsetParent !== null;
                         }
-                        
+
                         // Check if we're in article reading view (close button exists and is visible)
                         const closeButton = document.querySelector('button[title="Close Article"]');
                         if (isVisible(closeButton)) {
                             closeButton.click();
                             return true;
                         }
-                        
+
                         // Check if we're in feed articles view (show feeds button exists and is visible)
                         const showFeedsButton = document.querySelector('button[title="Show Feeds"]');
                         if (isVisible(showFeedsButton)) {
                             showFeedsButton.click();
                             return true;
                         }
-                        
+
                         // We're in the main feeds list, can't go back further
                         return false;
                     })();
