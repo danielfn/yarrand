@@ -18,11 +18,16 @@
     <string name="dark_mode">Force Dark Mode</string>
     <string name="dark_mode_help">Forces dark theme in the WebView if supported</string>
 
+    <!-- Security -->
+    <string name="security">Security</string>
+    <string name="block_external_links">Block opening external links</string>
+    <string name="block_external_links_help">When disabled (default), external links open in your browser. When enabled, external links are blocked.</string>
+
     <!-- Errors -->
     <string name="error_url_empty">Please enter a server URL</string>
     <string name="error_url_invalid">Please enter a valid URL starting with http:// or https://</string>
     <string name="error_loading_page">Error loading page: %s</string>
     <string name="configure_server_url_first">Please configure your Yarr server URL in settings</string>
-    <string name="external_link_blocked">External links are blocked for security</string>
+    <string name="external_link_blocked">External links are blocked</string>
     <string name="test_connection_info">Testing connection to: %s\nCheck if you can access it in your browser</string>
 </resources>

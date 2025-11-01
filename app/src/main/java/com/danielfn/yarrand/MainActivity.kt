@@ -256,13 +256,21 @@ class MainActivity : AppCompatActivity() {
             return if (url.startsWith(serverUrl)) {
                 false // Let WebView handle it
             } else {
-                // External links - you could open in browser if needed
-                Toast.makeText(
-                    this@MainActivity,
-                    R.string.external_link_blocked,
-                    Toast.LENGTH_SHORT
-                ).show()
-                true
+                // External links
+                if (preferences.isBlockExternalLinksEnabled()) {
+                    // Block external links
+                    Toast.makeText(
+                        this@MainActivity,
+                        R.string.external_link_blocked,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    true
+                } else {
+                    // Open in browser
+                    val intent = Intent(Intent.ACTION_VIEW, request?.url)
+                    startActivity(intent)
+                    true
+                }
             }
         }
 

@@ -127,7 +127,7 @@ Access via the menu (⋮) → Settings:
 
 - Only HTTPS is recommended for remote servers
 - HTTP is allowed for local network testing
-- External links are blocked for security
+- External links can be blocked for security
 - Cleartext traffic is enabled for local development
 
 ## 🐛 Troubleshooting
