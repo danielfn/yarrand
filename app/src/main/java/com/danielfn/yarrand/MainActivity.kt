@@ -43,7 +43,6 @@ class MainActivity : AppCompatActivity() {
 
         setupToolbar()
         setupWebView()
-        setupSwipeRefresh()
         setupBackPressHandler()
         loadYarrUrl()
     }
@@ -96,15 +95,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupSwipeRefresh() {
-        binding.swipeRefresh.setOnRefreshListener {
-            refreshYarrFeeds()
-        }
-        binding.swipeRefresh.setColorSchemeResources(
-            R.color.primary,
-            R.color.secondary
-        )
-    }
 
     private fun refreshYarrFeeds() {
         // Call the Yarr API to refresh feeds, then poll /api/status until running==0
@@ -284,7 +274,7 @@ class MainActivity : AppCompatActivity() {
         override fun onPageFinished(view: WebView?, url: String?) {
             super.onPageFinished(view, url)
             binding.progressBar.visibility = View.GONE
-            binding.swipeRefresh.isRefreshing = false
+            // Removed swipeRefresh.isRefreshing
         }
 
         override fun onReceivedError(

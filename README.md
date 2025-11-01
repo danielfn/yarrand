@@ -12,13 +12,12 @@ Yarr is an excellent, minimalist RSS feed reader perfect for self-hosting. Howev
 - ✅ Provides a fullscreen experience without browser UI
 - ✅ Persists user sessions across app restarts
 - ✅ Optional dark mode support
-- ✅ Pull-to-refresh functionality
 - ✅ Fast, lightweight, and simple
 
 ## 📱 Features
 
 - **Smart Navigation**: Back button works correctly within the Yarr SPA (Article → Articles List → Feeds → Exit)
-- **API-based Refresh**: Pull-to-refresh triggers actual feed update via Yarr API with status polling
+- **API-based Refresh**: Triggers actual feed update via Yarr API with status polling from the refresh button in the toolbar
 - **Configurable Server**: Set your own Yarr server URL in settings
 - **Dark Mode**: Force dark theme in WebView (Android 10+)
 - **Session Persistence**: Stay logged in between app sessions
