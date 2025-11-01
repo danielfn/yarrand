@@ -18,10 +18,12 @@ The keystore is used to sign the release APK cryptographically. It's stored in `
 **Important:** The keystore and its passwords should be kept secure and not committed to version control.
 
 Default keystore passwords (used in Makefile):
+
 - Keystore password: `password`
 - Key password: `password`
 
 To override these, set environment variables before building:
+
 ```bash
 export KEYSTORE_PASSWORD="your_keystore_password"
 export KEY_PASSWORD="your_key_password"
@@ -68,7 +70,8 @@ git push --tags
 git log v<PREVIOUS_VERSION>..HEAD --oneline --no-merges > release-notes.md
 ```
 
-- Review and edit `release-notes.md` as needed
+- Review the previous release notes in GitHub for formatting and style consistency. IMPORTANT: The release notes are focused on user-facing changes and improvements, not internal implementation details.
+- Review and edit `release-notes.md` as needed as explained above.
 - Upload the renamed release APK:
 
 ```bash
