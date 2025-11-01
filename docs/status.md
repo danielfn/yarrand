@@ -1,8 +1,8 @@
 # Project Status
 
-## Current Version: 1.0.0
+## Current Version: 0.2.0
 
-**Status**: ✅ Initial Implementation Complete
+**Status**: ✅ SPA Navigation & Feed Refresh Complete
 
 ## Implemented Features
 
@@ -10,9 +10,11 @@
 
 - ✅ WebView-based wrapper for Yarr
 - ✅ Proper back button navigation within the SPA
+- ✅ Smart back navigation (Article → Articles List → Feeds → Exit)
+- ✅ API-based feed refresh with status polling
 - ✅ Settings screen for server URL configuration
 - ✅ Session persistence via cookies
-- ✅ Pull-to-refresh functionality
+- ✅ Pull-to-refresh functionality with API integration
 - ✅ Progress indicator during page load
 
 ### UI/UX
@@ -64,35 +66,52 @@ The project follows standard Android app architecture:
 - WebKit
 - SwipeRefreshLayout
 
+## Recent Changes (v0.2.0)
+
+### Navigation Improvements
+
+- Implemented SPA-aware back button handling
+- JavaScript injection to detect current view (Article/Articles List/Feeds)
+- Visibility checks to prevent false positives with hidden UI elements
+- Proper app exit when at home/feeds view
+
+### Feed Refresh
+
+- Direct API call to `/api/feeds/refresh`
+- Status polling via `/api/status` endpoint
+- Automatic page reload when `running == 0`
+- Works with both pull-to-refresh gesture and menu button
+
 ## Known Limitations
 
 1. **Test Connection**: Currently just displays info, doesn't actually ping the server
 2. **No Offline Support**: Requires network connectivity
 3. **Basic Error Handling**: Could be more sophisticated
 4. **No Custom Icons**: Using default Android launcher icons
+5. **Refresh UI**: Doesn't show Yarr's native "Refreshing..." message (reloads page instead)
 
 ## Roadmap
 
-### v1.1 (Planned)
+### v0.3 (Planned)
 
 - [ ] Custom app icon with Yarrand branding
 - [ ] Actual connection testing in settings
 - [ ] Better error messages with retry options
+- [ ] Fix deprecation warnings (setForceDark)
+
+### v0.4 (Future)
+
 - [ ] App shortcuts for quick actions
-
-### v1.2 (Future)
-
 - [ ] Notification support for new articles
-- [ ] Offline reading with caching
 - [ ] Multiple server profiles
+
+### v1.0 (Stable)
+
+- [ ] Offline reading with caching
 - [ ] Biometric authentication option
-
-### v2.0 (Ideas)
-
 - [ ] Widget for feed preview
 - [ ] Share target support
 - [ ] Background sync
-- [ ] Export/import settings
 
 ## Testing Status
 
@@ -111,4 +130,4 @@ The project follows standard Android app architecture:
 
 ## Last Updated
 
-October 31, 2025
+November 1, 2025
