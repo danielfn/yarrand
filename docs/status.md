@@ -1,8 +1,8 @@
 # Project Status
 
-## Current Version: 0.3.1
+## Current Version: 0.3.2
 
-**Status**: ✅ Release Automation Complete
+**Status**: ✅ Authentication Persistence Implemented
 
 ## Implemented Features
 
@@ -14,6 +14,7 @@
 - ✅ API-based feed refresh with status polling
 - ✅ Settings screen for server URL configuration
 - ✅ Session persistence via cookies
+- ✅ Authentication cookie persistence across app restarts
 - ✅ Pull-to-refresh functionality with API integration
 - ✅ Progress indicator during page load
 
@@ -47,6 +48,7 @@
 
 - ✅ SharedPreferences-based settings storage
 - ✅ Server URL validation
+- ✅ Authentication cookie persistence (keep me logged in)
 - ✅ Settings persistence across app restarts
 
 ## Project Structure
