@@ -38,15 +38,15 @@ This APK is not available in the Google Play Store, so fetch the latest release 
    cd yarrand
    ```
 
-2. Build using Gradle:
+2. Build using Gradle (or the included Makefile for convenience):
 
    ```bash
+   # Preferred: use Makefile for build and install
+   make release-rename  # Builds signed release and renames APK
+   make install-release # Installs on connected device
+
+   # Or directly with Gradle
    ./gradlew assembleRelease
-   ```
-
-3. Install the APK:
-
-   ```bash
    adb install app/build/outputs/apk/release/app-release.apk
    ```
 
@@ -55,8 +55,12 @@ This APK is not available in the Google Play Store, so fetch the latest release 
 1. Open Yarrand
 2. You'll be prompted to configure your server URL
 3. Enter your Yarr server URL (e.g., `https://feeds.example.com` or `http://192.168.1.100:7070`)
-4. Tap "Save Settings"
-5. Enjoy your feeds!
+4. Configure additional settings as needed:
+   - **Keep me logged in**: Persist authentication cookies across app restarts
+   - **Allow self-signed certificates**: Enable for localhost or trusted dev servers (disabled by default)
+   - **External link handling**: Choose how external links are handled
+5. Tap "Save Settings"
+6. Enjoy your feeds!
 
 ## 🛠️ Development
 
@@ -73,19 +77,31 @@ mise install
 
 ### Building
 
-```bash
-# Debug build
-./gradlew assembleDebug
+The project includes a `Makefile` for convenient build and install commands. It reads the version from `app/build.gradle.kts` and handles APK renaming.
 
-# Release build
-./gradlew assembleRelease
+```bash
+# Debug build and rename
+make debug-rename
+
+# Release build (signed) and rename
+make release-rename
+
+# Install on connected device
+make install-debug
+make install-release
 
 # Run tests
 ./gradlew test
 
-# Install on connected device
-./gradlew installDebug
+# Clean build artifacts
+make clean
 ```
+
+For detailed build instructions, see [docs/building.md](docs/building.md).
+
+## AI-usage disclosure
+
+This application was mostly developed with the assistance of LLMs (Large Language Models).
 
 ## 🤝 Contributing
 
@@ -112,12 +128,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [Building from Source](docs/building.md) - Detailed build instructions
 - [Architecture](docs/architecture.md) - Technical architecture overview
 - [Contributing](CONTRIBUTING.md) - How to contribute
-- [Project Status](docs/status.md) - Current status and roadmap
-- [Changelog](CHANGELOG.md) - Version history
-
-## �📧 Contact
-
-Daniel FN - [@danielfn](https://github.com/danielfn)
-
-Project Link: [https://github.com/danielfn/yarrand](https://github.com/danielfn/yarrand)
-Lightweight Androidclient for yarr
+- [Release Process](docs/release.md) - Steps to create a new release
