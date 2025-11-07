@@ -16,7 +16,9 @@ Yarr is an excellent, minimalist RSS feed reader perfect for self-hosting. Howev
 
 ## 📱 Screenshots
 
-TODO: Add screenshots here from the Main Activity and Settings Activity.
+| Feeds | Settings |
+|-------|----------|
+|<img src="docs/main_activity.png" width="500">|<img src="docs/settings_activity.png" width="500">|
 
 ## 🔧 Requirements
 
