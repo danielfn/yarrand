@@ -127,5 +127,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [Quick Start Guide](docs/quickstart.md) - Get started in minutes
 - [Building from Source](docs/building.md) - Detailed build instructions
 - [Architecture](docs/architecture.md) - Technical architecture overview
-- [Contributing](CONTRIBUTING.md) - How to contribute
+- [Contributing](docs/CONTRIBUTING.md) - How to contribute
 - [Release Process](docs/release.md) - Steps to create a new release

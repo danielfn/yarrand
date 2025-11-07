@@ -46,6 +46,8 @@ Be respectful and considerate. We aim to maintain a welcoming and inclusive comm
 
 ### Setup
 
+For detailed setup and building instructions, see [docs/building.md](docs/building.md). Quick start:
+
 ```bash
 # Clone the repository
 git clone https://github.com/danielfn/yarrand.git
@@ -54,14 +56,11 @@ cd yarrand
 # Install tools with mise (optional)
 mise install
 
-# Build the project
-./gradlew build
-
-# Run tests
-./gradlew test
+# Build using Makefile (recommended)
+make debug-rename
 
 # Install on device
-./gradlew installDebug
+make install-debug
 ```
 
 ### Code Style
@@ -164,8 +163,9 @@ docs(readme): update installation instructions
 - [ ] Server URL validation works
 - [ ] WebView loads Yarr correctly
 - [ ] Back button navigates within Yarr
-- [ ] Pull-to-refresh works
-- [ ] Dark mode toggle works (if applicable)
+- [ ] Feed refresh works (toolbar button)
+- [ ] Authentication persistence works
+- [ ] Self-signed certificates setting works for localhost
 - [ ] App survives rotation
 - [ ] Session persists after closing app
 
@@ -198,18 +198,15 @@ docs(readme): update installation instructions
 
 ### Adding String Resources
 
-All user-facing text must use string resources:
+- Add strings to `app/src/main/res/values/strings.xml`
+- Use descriptive keys
+- Support internationalization if needed
 
-```xml
-<!-- app/src/main/res/values/strings.xml -->
-<string name="your_string_key">Your text here</string>
-```
+### Adding Preferences
 
-Usage in Kotlin:
-
-```kotlin
-getString(R.string.your_string_key)
-```
+- Add to `YarrandPreferences.kt`
+- Update `SettingsActivity.kt` and layout
+- Add help text in strings
 
 ## Documentation
 
@@ -231,14 +228,4 @@ When making changes, update:
 
 ## Questions?
 
-If you have questions:
-
-1. Check existing issues and documentation
-2. Open a new issue with the `question` label
-3. Be specific about what you need help with
-
-## License
-
-By contributing, you agree that your contributions will be licensed under the MIT License.
-
-Thank you for contributing to Yarrand! 🎉
+See [README.md](../README.md) for project overview or open an issue.
