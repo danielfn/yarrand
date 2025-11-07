@@ -33,6 +33,7 @@
     <string name="error_loading_page">Error loading page: %s</string>
     <string name="configure_server_url_first">Please configure your Yarr server URL in settings</string>
     <string name="external_link_blocked">External links are blocked</string>
+    <string name="external_link_open_failed">Failed to open external link</string>
     <string name="test_connection_info">Testing connection to: %s Check if you can access it in your browser</string>
     <string name="ssl_error_blocked">SSL error: certificate is invalid or self-signed</string>
 </resources>

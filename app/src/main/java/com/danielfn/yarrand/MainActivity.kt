@@ -264,7 +264,18 @@ class MainActivity : AppCompatActivity() {
                     ).show()
                     true // Block the navigation
                 } else {
-                    false // Allow the navigation
+                    // Open external link in browser/app
+                    try {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                        startActivity(intent)
+                    } catch (e: Exception) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            R.string.external_link_open_failed,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    true // Prevent WebView from loading
                 }
             }
         }
