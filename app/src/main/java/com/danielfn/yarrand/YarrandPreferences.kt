@@ -12,8 +12,6 @@ class YarrandPreferences(context: Context) {
     companion object {
         private const val PREFS_NAME = "yarrand_prefs"
         private const val KEY_SERVER_URL = "server_url"
-        private const val KEY_DARK_MODE = "dark_mode"
-        private const val KEY_BLOCK_EXTERNAL_LINKS = "block_external_links"
         private const val DEFAULT_URL = ""
     }
 
@@ -23,21 +21,5 @@ class YarrandPreferences(context: Context) {
 
     fun setServerUrl(url: String) {
         preferences.edit().putString(KEY_SERVER_URL, url.trim()).apply()
-    }
-
-    fun isDarkModeEnabled(): Boolean {
-        return preferences.getBoolean(KEY_DARK_MODE, false)
-    }
-
-    fun setDarkMode(enabled: Boolean) {
-        preferences.edit().putBoolean(KEY_DARK_MODE, enabled).apply()
-    }
-
-    fun isBlockExternalLinksEnabled(): Boolean {
-        return preferences.getBoolean(KEY_BLOCK_EXTERNAL_LINKS, false)
-    }
-
-    fun setBlockExternalLinks(enabled: Boolean) {
-        preferences.edit().putBoolean(KEY_BLOCK_EXTERNAL_LINKS, enabled).apply()
     }
 }

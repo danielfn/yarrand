@@ -31,14 +31,13 @@
 
 - ✅ Material Design 3 theming
 - ✅ Toolbar with home, refresh, and settings actions
-- ✅ Dark mode support (forced in WebView)
 - ✅ Fullscreen experience without browser chrome
 - ✅ Responsive layouts
 
 ### Security
 
 - ✅ HTTPS/HTTP support with cleartext traffic for local dev
-- ✅ External link handling (configurable - open in browser by default or block)
+- ✅ External link blocking
 - ✅ Navigation restricted to configured server
 - ✅ Secure cookie handling
 - ✅ Cryptographic signing of release APKs
@@ -48,8 +47,6 @@
 
 - ✅ SharedPreferences-based settings storage
 - ✅ Server URL validation
-- ✅ Dark mode toggle
-- ✅ Block external links toggle (disabled by default)
 - ✅ Settings persistence across app restarts
 
 ## Project Structure

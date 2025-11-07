@@ -32,8 +32,6 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun loadSettings() {
         binding.serverUrlInput.setText(preferences.getServerUrl())
-        binding.darkModeSwitch.isChecked = preferences.isDarkModeEnabled()
-        binding.blockExternalLinksSwitch.isChecked = preferences.isBlockExternalLinksEnabled()
     }
 
     private fun setupListeners() {
@@ -63,8 +61,6 @@ class SettingsActivity : AppCompatActivity() {
         val cleanUrl = url.trimEnd('/')
 
         preferences.setServerUrl(cleanUrl)
-        preferences.setDarkMode(binding.darkModeSwitch.isChecked)
-        preferences.setBlockExternalLinks(binding.blockExternalLinksSwitch.isChecked)
 
         Toast.makeText(
             this,

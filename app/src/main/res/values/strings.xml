@@ -14,14 +14,6 @@
     <string name="test_connection">Test Connection</string>
     <string name="save_settings">Save Settings</string>
     <string name="settings_saved">Settings saved successfully</string>
-    <string name="appearance">Appearance</string>
-    <string name="dark_mode">Force Dark Mode</string>
-    <string name="dark_mode_help">Forces dark theme in the WebView if supported</string>
-
-    <!-- Security -->
-    <string name="security">Security</string>
-    <string name="block_external_links">Block opening external links</string>
-    <string name="block_external_links_help">When disabled (default), external links open in your browser. When enabled, external links are blocked.</string>
 
     <!-- Errors -->
     <string name="error_url_empty">Please enter a server URL</string>

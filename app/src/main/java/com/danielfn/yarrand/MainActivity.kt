@@ -73,9 +73,6 @@ class MainActivity : AppCompatActivity() {
                 allowContentAccess = false
                 mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             }
-
-            // Enable dark mode if supported
-            applyDarkModeIfEnabled()
         }
 
         // Enable cookie persistence
@@ -84,17 +81,6 @@ class MainActivity : AppCompatActivity() {
             setAcceptThirdPartyCookies(binding.webView, true)
         }
     }
-
-    private fun applyDarkModeIfEnabled() {
-        if (preferences.isDarkModeEnabled() &&
-            WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
-            WebSettingsCompat.setForceDark(
-                binding.webView.settings,
-                WebSettingsCompat.FORCE_DARK_ON
-            )
-        }
-    }
-
 
     private fun refreshYarrFeeds() {
         // Call the Yarr API to refresh feeds, then poll /api/status until running==0
@@ -256,21 +242,13 @@ class MainActivity : AppCompatActivity() {
             return if (url.startsWith(serverUrl)) {
                 false // Let WebView handle it
             } else {
-                // External links
-                if (preferences.isBlockExternalLinksEnabled()) {
-                    // Block external links
-                    Toast.makeText(
-                        this@MainActivity,
-                        R.string.external_link_blocked,
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    true
-                } else {
-                    // Open in browser
-                    val intent = Intent(Intent.ACTION_VIEW, request?.url)
-                    startActivity(intent)
-                    true
-                }
+                // External links - you could open in browser if needed
+                Toast.makeText(
+                    this@MainActivity,
+                    R.string.external_link_blocked,
+                    Toast.LENGTH_SHORT
+                ).show()
+                true
             }
         }
 
