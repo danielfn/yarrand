@@ -4,25 +4,19 @@ A lightweight Android client for [Yarr](https://github.com/nkanaev/yarr) - the s
 
 ## 🎯 Motivation
 
-Yarr is an excellent, minimalist RSS feed reader perfect for self-hosting. However, its web interface doesn't properly handle browser history, which creates UX issues on mobile devices - pressing the back button closes the app instead of navigating within the interface.
+Yarr is an excellent, minimalist RSS feed reader perfect for self-hosting. However, its web interface doesn't properly handle browser history, which creates UX issues on mobile devices e.g.pressing the back button closes the app instead of navigating within the interface.
 
 **Yarrand** solves this by providing a native Android wrapper that:
 
-- ✅ Properly handles the back button for in-app navigation
-- ✅ Provides a fullscreen experience without browser UI
-- ✅ Persists user sessions across app restarts
-- ✅ Optional dark mode support
-- ✅ Fast, lightweight, and simple
+- Properly handles the back button for in-app navigation
+- Provides a fullscreen experience without browser UI
+- Convenience buttons for refreshing feeds and back to home
+- Persists user sessions across app restarts
+- Lightweight and simple, no bloat
 
-## 📱 Features
+## 📱 Screenshots
 
-- **Smart Navigation**: Back button works correctly within the Yarr SPA (Article → Articles List → Feeds → Exit)
-- **API-based Refresh**: Triggers actual feed update via Yarr API with status polling from the refresh button in the toolbar
-- **Configurable Server**: Set your own Yarr server URL in settings
-- **Dark Mode**: Force dark theme in WebView (Android 10+)
-- **Session Persistence**: Stay logged in between app sessions
-- **Secure**: Only allows navigation within your configured Yarr server
-- **Lightweight**: Minimal wrapper around WebView, no bloat
+TODO: Add screenshots here from the Main Activity and Settings Activity.
 
 ## 🔧 Requirements
 
@@ -30,6 +24,10 @@ Yarr is an excellent, minimalist RSS feed reader perfect for self-hosting. Howev
 - A running Yarr server (self-hosted or accessible over network)
 
 ## 🚀 Installation
+
+### From Releases
+
+This APK is not available in the Google Play Store, so fetch the latest release APK from the [Releases](https://github.com/danielfn/yarrand/releases) page. Still, you can build it from source as described below.
 
 ### From Source
 
@@ -66,7 +64,6 @@ Yarr is an excellent, minimalist RSS feed reader perfect for self-hosting. Howev
 
 - JDK 17 or higher
 - Android SDK with API 34
-- Android Studio (optional, but recommended)
 
 Or use [mise](https://mise.jdx.dev/) for tool management:
 
@@ -89,63 +86,6 @@ mise install
 # Install on connected device
 ./gradlew installDebug
 ```
-
-### Project Structure
-
-```text
-yarrand/
-├── app/
-│   ├── src/main/
-│   │   ├── java/com/danielfn/yarrand/
-│   │   │   ├── MainActivity.kt          # Main WebView activity
-│   │   │   ├── SettingsActivity.kt      # Settings configuration
-│   │   │   └── YarrandPreferences.kt    # Preferences manager
-│   │   ├── res/
-│   │   │   ├── layout/                  # UI layouts
-│   │   │   ├── menu/                    # App menus
-│   │   │   ├── values/                  # Strings, colors, themes
-│   │   │   └── mipmap/                  # App icons
-│   │   └── AndroidManifest.xml
-│   └── build.gradle.kts
-├── build.gradle.kts
-└── settings.gradle.kts
-```
-
-## ⚙️ Configuration
-
-### Settings Screen
-
-Access via the menu (⋮) → Settings:
-
-- **Server URL**: Your Yarr server address
-  - Example: `https://feeds.mydomain.com`
-  - Example: `http://192.168.1.100:7070`
-- **Dark Mode**: Force dark theme in WebView
-- **Test Connection**: Verify server accessibility
-
-### Security
-
-- Only HTTPS is recommended for remote servers
-- HTTP is allowed for local network testing
-- External links can be blocked for security
-- Cleartext traffic is enabled for local development
-
-## 🐛 Troubleshooting
-
-### Can't connect to server
-
-1. Verify your Yarr server is running
-2. Check the URL is correct (include http:// or https://)
-3. For local servers, ensure your device is on the same network
-4. For remote servers, ensure HTTPS is configured correctly
-
-### Back button doesn't work
-
-The app overrides the back button to navigate within Yarr. If you're at the initial page, back will exit the app as expected.
-
-### Dark mode not working
-
-Dark mode requires Android 10+ and WebView support. Some Yarr themes may override this setting.
 
 ## 🤝 Contributing
 
