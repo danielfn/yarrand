@@ -12,6 +12,7 @@ class YarrandPreferences(context: Context) {
     companion object {
         private const val PREFS_NAME = "yarrand_prefs"
         private const val KEY_SERVER_URL = "server_url"
+        private const val KEY_PERSIST_AUTH = "persist_auth"
         private const val DEFAULT_URL = ""
     }
 
@@ -21,5 +22,13 @@ class YarrandPreferences(context: Context) {
 
     fun setServerUrl(url: String) {
         preferences.edit().putString(KEY_SERVER_URL, url.trim()).apply()
+    }
+
+    fun isPersistAuthEnabled(): Boolean {
+        return preferences.getBoolean(KEY_PERSIST_AUTH, true)
+    }
+
+    fun setPersistAuth(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_PERSIST_AUTH, enabled).apply()
     }
 }

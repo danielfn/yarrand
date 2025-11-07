@@ -32,6 +32,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun loadSettings() {
         binding.serverUrlInput.setText(preferences.getServerUrl())
+        binding.persistAuthSwitch.isChecked = preferences.isPersistAuthEnabled()
     }
 
     private fun setupListeners() {
@@ -61,6 +62,7 @@ class SettingsActivity : AppCompatActivity() {
         val cleanUrl = url.trimEnd('/')
 
         preferences.setServerUrl(cleanUrl)
+        preferences.setPersistAuth(binding.persistAuthSwitch.isChecked)
 
         Toast.makeText(
             this,

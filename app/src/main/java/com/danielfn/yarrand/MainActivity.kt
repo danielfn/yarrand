@@ -79,6 +79,12 @@ class MainActivity : AppCompatActivity() {
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
             setAcceptThirdPartyCookies(binding.webView, true)
+            
+            // Handle authentication cookie persistence based on user preference
+            if (!preferences.isPersistAuthEnabled()) {
+                // If user disabled persistence, remove cookies on app start
+                removeAllCookies(null)
+            }
         }
     }
 
@@ -222,6 +228,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         binding.webView.onPause()
+        
+        // Flush cookies to ensure they are persisted
+        if (preferences.isPersistAuthEnabled()) {
+            CookieManager.getInstance().flush()
+        }
+        
         super.onPause()
     }
 
