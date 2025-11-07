@@ -23,7 +23,7 @@ The app follows a **simplified MVC pattern**:
 - Initialize and configure WebView
 - Handle navigation (back button)
 - Manage toolbar and menu actions
-- Implement pull-to-refresh
+  - Implement feed refresh via Yarr API and status polling (no pull-to-refresh gesture)
 - Monitor page loading progress
 - Enforce security constraints (URL filtering)
 
@@ -40,7 +40,8 @@ The app follows a **simplified MVC pattern**:
 **Responsibilities**:
 
 - Display and edit server URL
-- Toggle dark mode setting
+- Toggle persistent authentication (Keep me logged in)
+- Allow self-signed certificates (for localhost / trusted dev servers)
 - Validate user input
 - Persist settings
 - Provide connection testing
@@ -127,12 +128,11 @@ allowContentAccess = false       // Prevent content:// URLs
 mixedContentMode = MIXED_CONTENT_COMPATIBILITY_MODE
 ```
 
-### Dark Mode
+### Feed refresh and JS integration
 
-```kotlin
-// If supported and enabled
-WebSettingsCompat.setForceDark(settings, FORCE_DARK_ON)
-```
+Feed refresh is implemented by POSTing to `/api/feeds/refresh` and then polling `/api/status`. The app injects a small JavaScript helper to start the refresh and monitor status. When the `running` value reaches `0` the WebView reloads to display updated feeds.
+
+The back navigation handler uses JavaScript injection to detect the SPA view (article / articles list / feeds) and programmatically clicks the appropriate in-page back button so the Android back gesture maps to in-app navigation.
 
 ### Cookie Management
 
@@ -140,6 +140,8 @@ WebSettingsCompat.setForceDark(settings, FORCE_DARK_ON)
 CookieManager.setAcceptCookie(true)
 CookieManager.setAcceptThirdPartyCookies(webView, true)
 ```
+
+Cookies are persisted to support the "Keep me logged in" setting. When enabled the app calls `CookieManager.flush()` during lifecycle pause to persist cookies; when disabled the app clears cookies on startup.
 
 ## Security Considerations
 
@@ -154,6 +156,10 @@ CookieManager.setAcceptThirdPartyCookies(webView, true)
 - HTTPS is recommended for production
 - HTTP is allowed for local development/testing
 - Cleartext traffic enabled in manifest for local servers
+
+Additional behaviour:
+
+- The app includes a setting to allow self-signed TLS certificates for localhost/trusted dev servers. This option is disabled by default and limited to `localhost`, `127.0.0.1` or the configured server host. If disabled, WebView will cancel loads on SSL errors.
 
 ### No JavaScript Interfaces
 

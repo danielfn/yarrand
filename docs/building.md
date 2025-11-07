@@ -21,23 +21,35 @@ To build Yarrand, you need:
 
 ## Building from Command Line
 
-### Debug Build
+### Recommended: use the project's `Makefile`
+
+The repository includes a `Makefile` which wraps common Gradle tasks, renames APK artifacts using the version from `app/build.gradle.kts`, and provides convenient install targets. This is the recommended workflow for local development and releases.
+
+```bash
+# Debug build and copy to named artifact
+make debug-rename
+
+# Install debug APK on a connected device
+make install-debug
+
+# Release build (signed) and copy to named artifact
+make release-rename
+make install-release
+```
+
+The `Makefile` honors two environment variables for release signing:
+
+```bash
+export KEYSTORE_PASSWORD="your_keystore_password"
+export KEY_PASSWORD="your_key_password"
+```
+
+If you prefer to call Gradle directly, the following commands still work:
 
 ```bash
 ./gradlew assembleDebug
-```
-
-Output: `app/build/outputs/apk/debug/app-debug.apk`
-
-### Release Build
-
-```bash
 ./gradlew assembleRelease
 ```
-
-Output: `app/build/outputs/apk/release/app-release-unsigned.apk`
-
-Note: Release builds need to be signed. See [Signing](#signing-release-builds) below.
 
 ### Run Tests
 
