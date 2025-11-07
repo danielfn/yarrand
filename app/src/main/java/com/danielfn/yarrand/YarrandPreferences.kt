@@ -14,6 +14,7 @@ class YarrandPreferences(context: Context) {
         private const val KEY_SERVER_URL = "server_url"
         private const val KEY_ALLOW_SELF_SIGNED = "allow_self_signed"
         private const val KEY_PERSIST_AUTH = "persist_auth"
+        private const val KEY_BLOCK_EXTERNAL_LINKS = "block_external_links"
         private const val DEFAULT_URL = ""
     }
 
@@ -39,5 +40,13 @@ class YarrandPreferences(context: Context) {
 
     fun setAllowSelfSigned(enabled: Boolean) {
         preferences.edit().putBoolean(KEY_ALLOW_SELF_SIGNED, enabled).apply()
+    }
+
+    fun isBlockExternalLinksEnabled(): Boolean {
+        return preferences.getBoolean(KEY_BLOCK_EXTERNAL_LINKS, false)
+    }
+
+    fun setBlockExternalLinks(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_BLOCK_EXTERNAL_LINKS, enabled).apply()
     }
 }

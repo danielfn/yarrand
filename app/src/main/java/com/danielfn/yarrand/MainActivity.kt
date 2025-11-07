@@ -255,13 +255,17 @@ class MainActivity : AppCompatActivity() {
             return if (url.startsWith(serverUrl)) {
                 false // Let WebView handle it
             } else {
-                // External links - you could open in browser if needed
-                Toast.makeText(
-                    this@MainActivity,
-                    R.string.external_link_blocked,
-                    Toast.LENGTH_SHORT
-                ).show()
-                true
+                // External links - check preference
+                if (preferences.isBlockExternalLinksEnabled()) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        R.string.external_link_blocked,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    true // Block the navigation
+                } else {
+                    false // Allow the navigation
+                }
             }
         }
 
