@@ -101,7 +101,7 @@ make clean
 
 For detailed build instructions, see [docs/building.md](docs/building.md).
 
-## AI-usage disclosure
+## 🤖 AI-usage disclosure
 
 This application was mostly developed with the assistance of LLMs (Large Language Models).
 
