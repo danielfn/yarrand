@@ -20,11 +20,17 @@
     <string name="persist_auth">Keep me logged in</string>
     <string name="persist_auth_help">Save authentication cookies to stay logged in between app restarts</string>
 
+    <!-- Security -->
+    <string name="security">Security</string>
+    <string name="allow_self_signed">Allow self-signed certificates</string>
+    <string name="allow_self_signed_help">Enable this to allow connections to servers using self-signed TLS certificates (only for localhost or configured Yarr server)</string>
+
     <!-- Errors -->
     <string name="error_url_empty">Please enter a server URL</string>
     <string name="error_url_invalid">Please enter a valid URL starting with http:// or https://</string>
     <string name="error_loading_page">Error loading page: %s</string>
     <string name="configure_server_url_first">Please configure your Yarr server URL in settings</string>
     <string name="external_link_blocked">External links are blocked</string>
-    <string name="test_connection_info">Testing connection to: %s\nCheck if you can access it in your browser</string>
+    <string name="test_connection_info">Testing connection to: %s Check if you can access it in your browser</string>
+    <string name="ssl_error_blocked">SSL error: certificate is invalid or self-signed</string>
 </resources>

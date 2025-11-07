@@ -33,6 +33,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun loadSettings() {
         binding.serverUrlInput.setText(preferences.getServerUrl())
         binding.persistAuthSwitch.isChecked = preferences.isPersistAuthEnabled()
+        binding.allowSelfSignedSwitch.isChecked = preferences.isAllowSelfSignedEnabled()
     }
 
     private fun setupListeners() {
@@ -63,6 +64,7 @@ class SettingsActivity : AppCompatActivity() {
 
         preferences.setServerUrl(cleanUrl)
         preferences.setPersistAuth(binding.persistAuthSwitch.isChecked)
+        preferences.setAllowSelfSigned(binding.allowSelfSignedSwitch.isChecked)
 
         Toast.makeText(
             this,

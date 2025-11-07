@@ -8,6 +8,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.webkit.*
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -79,7 +80,7 @@ class MainActivity : AppCompatActivity() {
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
             setAcceptThirdPartyCookies(binding.webView, true)
-            
+
             // Handle authentication cookie persistence based on user preference
             if (!preferences.isPersistAuthEnabled()) {
                 // If user disabled persistence, remove cookies on app start
@@ -228,12 +229,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         binding.webView.onPause()
-        
+
         // Flush cookies to ensure they are persisted
         if (preferences.isPersistAuthEnabled()) {
             CookieManager.getInstance().flush()
         }
-        
+
         super.onPause()
     }
 
@@ -288,6 +289,36 @@ class MainActivity : AppCompatActivity() {
                     Toast.LENGTH_LONG
                 ).show()
             }
+        }
+
+    override fun onReceivedSslError(view: WebView?, handler: android.webkit.SslErrorHandler?, error: android.net.http.SslError?) {
+            // If the user has enabled allowing self-signed certs, permit it for localhost or the configured host
+            try {
+                val allow = preferences.isAllowSelfSignedEnabled()
+                val sslError = error
+                val sslHandler = handler
+                val urlHost = sslError?.url?.let { android.net.Uri.parse(it).host } ?: ""
+                val configuredHost = preferences.getServerUrl().let {
+                    if (it.isBlank()) "" else android.net.Uri.parse(it).host ?: ""
+                }
+
+                if (allow && (urlHost == "localhost" || urlHost == "127.0.0.1" || urlHost == configuredHost)) {
+                    sslHandler?.proceed()
+                    return
+                }
+            } catch (e: Exception) {
+                // Fall through to cancel below
+            }
+
+            // Default: cancel and show a helpful message
+            try {
+                handler?.cancel()
+            } catch (_: Exception) {}
+            Toast.makeText(
+                this@MainActivity,
+                getString(R.string.ssl_error_blocked),
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 

@@ -50,6 +50,7 @@
 - ✅ Server URL validation
 - ✅ Authentication cookie persistence (keep me logged in)
 - ✅ Settings persistence across app restarts
+- ✅ Allow self-signed certificates (for localhost / trusted dev servers)
 
 ## Project Structure
 

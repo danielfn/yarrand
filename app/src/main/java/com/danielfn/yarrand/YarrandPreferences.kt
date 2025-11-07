@@ -12,6 +12,7 @@ class YarrandPreferences(context: Context) {
     companion object {
         private const val PREFS_NAME = "yarrand_prefs"
         private const val KEY_SERVER_URL = "server_url"
+        private const val KEY_ALLOW_SELF_SIGNED = "allow_self_signed"
         private const val KEY_PERSIST_AUTH = "persist_auth"
         private const val DEFAULT_URL = ""
     }
@@ -30,5 +31,13 @@ class YarrandPreferences(context: Context) {
 
     fun setPersistAuth(enabled: Boolean) {
         preferences.edit().putBoolean(KEY_PERSIST_AUTH, enabled).apply()
+    }
+
+    fun isAllowSelfSignedEnabled(): Boolean {
+        return preferences.getBoolean(KEY_ALLOW_SELF_SIGNED, false)
+    }
+
+    fun setAllowSelfSigned(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_ALLOW_SELF_SIGNED, enabled).apply()
     }
 }
