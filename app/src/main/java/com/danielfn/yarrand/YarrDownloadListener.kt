@@ -34,11 +34,10 @@ class YarrDownloadListener(
             return
         }
 
+        val fileName = fileName(contentDisposition, url)
         val request = DownloadManager.Request(Uri.parse(url)).apply {
             setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            // Content-Disposition is not surfaced to a DownloadListener (except via a
-            // ContentRange/headers workaround), so derive a file name from the URL path.
-            setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, fileNameFromUrl(url))
+            setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, fileName)
             // DownloadManager does not use the WebView cookie jar.
             CookieManager.getInstance().getCookie(url)?.let { cookie ->
                 addRequestHeader("Cookie", cookie)
@@ -57,13 +56,31 @@ class YarrDownloadListener(
         }
     }
 
-    private fun fileNameFromUrl(url: String): String {
-        val path = Uri.parse(url).lastPathSegment ?: return DEFAULT_FILE_NAME
-        val name = path.substringAfterLast('/')
-        return if (name.isBlank()) DEFAULT_FILE_NAME else name
+    /**
+     * Preferred: the filename Yarr sends in Content-Disposition
+     * (e.g. `attachment; filename="subscriptions_2026-11-29_11-14-36.opml"`).
+     * Fallback: last URL path segment, then a timestamped default.
+     */
+    private fun fileName(contentDisposition: String?, url: String): String {
+        val fromHeader = contentDisposition
+            ?.let { FILENAME_REGEX.find(it)?.groupValues?.get(1) }
+            ?.takeIf { it.isNotBlank() }
+        if (fromHeader != null) return sanitize(fromHeader)
+
+        val fromUrl = Uri.parse(url).lastPathSegment
+            ?.substringAfterLast('/')
+            ?.takeIf { it.isNotBlank() && it.contains('.') }
+        if (fromUrl != null) return sanitize(fromUrl)
+
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US)
+            .format(java.util.Date())
+        return sanitize("subscriptions_$stamp.opml")
     }
 
+    private fun sanitize(name: String): String = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(120)
+
     private companion object {
+        val FILENAME_REGEX = Regex("""filename="([^"]+)"""")
         const val DEFAULT_FILE_NAME = "yarr.opml"
     }
 }
