@@ -16,7 +16,7 @@
     );
     if (isClickable(closeByLabel)) {
         closeByLabel.click();
-        return "true";
+        return true;
     }
 
     var showFeedsByLabel = document.querySelector(
@@ -24,7 +24,7 @@
     );
     if (isClickable(showFeedsByLabel)) {
         showFeedsByLabel.click();
-        return "true";
+        return true;
     }
 
     // Strategy 2: class match (Yarr >= 2.9)
@@ -42,10 +42,10 @@
             );
             if (isClickable(closeButton)) {
                 closeButton.click();
-                return "true";
+                return true;
             }
             // Sub-view indicated but no button found: do not guess.
-            return "false";
+            return false;
         }
 
         if (classes.indexOf('feed-selected') !== -1) {
@@ -58,13 +58,13 @@
             );
             if (isClickable(feedsButton)) {
                 feedsButton.click();
-                return "true";
+                return true;
             }
             // Sub-view indicated but no button found: do not guess.
-            return "false";
+            return false;
         }
     }
 
     // Strategy 3: top level
-    return "false";
+    return false;
 })();
