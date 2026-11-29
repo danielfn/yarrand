@@ -18,6 +18,7 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
     private lateinit var binding: ActivityMainBinding
     private lateinit var preferences: YarrandPreferences
     private lateinit var feedRefresher: FeedRefresher
+    private var requestedUrl: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,7 +71,7 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
         // Enable cookie persistence
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
-            setAcceptThirdPartyCookies(binding.webView, true)
+            setAcceptThirdPartyCookies(binding.webView, false)
 
             // Handle authentication cookie persistence based on user preference
             if (!preferences.isPersistAuthEnabled()) {
@@ -137,6 +138,7 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
             // Show settings if no URL is configured
             showSettingsForFirstTime()
         } else {
+            requestedUrl = serverUrl
             binding.webView.loadUrl(serverUrl)
         }
     }
@@ -182,8 +184,11 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
                 ) { result ->
                     // If result is "true", we handled back within the SPA, do nothing more
                     // If result is "false", we're at the top level and should exit
-                    if (result == "false" || result == null) {
-                        finish()
+                    if (result == "true") {
+                        // Back was handled within the SPA, nothing more to do
+                    } else {
+                        // At the top level: keep the app's state and background it
+                        moveTaskToBack(true)
                     }
                 }
             }
@@ -194,10 +199,10 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
         super.onResume()
         binding.webView.onResume()
 
-        // Reload if URL was changed in settings
-        val currentUrl = binding.webView.url
+        // Load the URL if it has never been requested (first launch) or was
+        // changed in Settings; avoids a double load on the first onResume.
         val configuredUrl = preferences.getServerUrl()
-        if (currentUrl != null && !currentUrl.startsWith(configuredUrl)) {
+        if (configuredUrl.isNotBlank() && configuredUrl != requestedUrl) {
             loadYarrUrl()
         }
     }
