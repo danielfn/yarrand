@@ -34,8 +34,11 @@
 
         if (classes.indexOf('item-selected') !== -1) {
             // An article is open; close it via the #col-item toolbar.
+            // In Yarr >= 2.9 every toolbar button sits inside its own tooltip
+            // <span>; the close button is the last child of the first toolbar
+            // row (see ColumnItemView.tsx upstream).
             var closeButton = document.querySelector(
-                '#col-item button[aria-label]:last-of-type'
+                '#col-item > div:first-child > span:last-of-type > button'
             );
             if (isClickable(closeButton)) {
                 closeButton.click();
@@ -47,8 +50,11 @@
 
         if (classes.indexOf('feed-selected') !== -1) {
             // A feed's article list is open; go back to the feeds list.
+            // The "show feeds" button is the first child of the first toolbar
+            // row of #col-item-list, hidden on >= md widths (see
+            // ColumnItemList.tsx upstream).
             var feedsButton = document.querySelector(
-                '#col-item-list button.c-button-pill'
+                '#col-item-list > div:first-child > span:first-of-type > button'
             );
             if (isClickable(feedsButton)) {
                 feedsButton.click();
