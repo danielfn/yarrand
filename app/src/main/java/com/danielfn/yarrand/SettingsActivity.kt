@@ -98,7 +98,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun isValidUrl(url: String): Boolean {
-        return url.startsWith("http://") || url.startsWith("https://")
+        return ServerUrlMatcher.isValid(url)
     }
 
     override fun onSupportNavigateUp(): Boolean {

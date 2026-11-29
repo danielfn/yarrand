@@ -25,7 +25,7 @@
     <string name="allow_self_signed">Allow self-signed certificates</string>
     <string name="allow_self_signed_help">Enable this to allow connections to servers using self-signed TLS certificates (only for localhost or configured Yarr server)</string>
     <string name="block_external_links">Block external links</string>
-    <string name="block_external_links_help">When enabled, external links will be blocked to prevent navigation outside the configured Yarr server</string>
+    <string name="block_external_links_help">When disabled, external links open in your browser or the matching app</string>
 
     <!-- Errors -->
     <string name="error_url_empty">Please enter a server URL</string>

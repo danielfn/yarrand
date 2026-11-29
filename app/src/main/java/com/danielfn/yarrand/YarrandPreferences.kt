@@ -43,6 +43,7 @@ class YarrandPreferences(context: Context) {
     }
 
     fun isBlockExternalLinksEnabled(): Boolean {
+        // false = open external links outside the app (browser or matching app)
         return preferences.getBoolean(KEY_BLOCK_EXTERNAL_LINKS, false)
     }
 
