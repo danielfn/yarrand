@@ -1,6 +1,7 @@
 package com.danielfn.yarrand
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -8,9 +9,12 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.WebChromeClient
 import android.webkit.WebSettings
+import android.webkit.ValueCallback
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.danielfn.yarrand.databinding.ActivityMainBinding
 
@@ -18,6 +22,16 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
     private lateinit var binding: ActivityMainBinding
     private lateinit var preferences: YarrandPreferences
     private lateinit var feedRefresher: FeedRefresher
+    private var requestedUrl: String? = null
+
+    private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
+    private val fileChooserLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            fileChooserCallback?.onReceiveValue(
+                WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
+            )
+            fileChooserCallback = null
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,7 +57,30 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
             webViewClient = createWebViewClient()
             webChromeClient = YarrWebChromeClient(
                 onProgress = { progress -> binding.progressBar.progress = progress },
-                onTitle = { title -> supportActionBar?.title = title ?: getString(R.string.app_name) }
+                onTitle = { title -> supportActionBar?.title = title ?: getString(R.string.app_name) },
+                onFileChooserPending = { callback ->
+                    // Answer any callback left pending by a previous chooser run
+                    // exactly once, then keep the new one for the launcher result.
+                    fileChooserCallback?.onReceiveValue(null)
+                    fileChooserCallback = callback
+                },
+                showFileChooser = { intent ->
+                    try {
+                        fileChooserLauncher.launch(intent)
+                        true
+                    } catch (e: ActivityNotFoundException) {
+                        fileChooserCallback?.onReceiveValue(null)
+                        fileChooserCallback = null
+                        false
+                    }
+                }
+            )
+            setDownloadListener(
+                YarrDownloadListener(
+                    context = this@MainActivity,
+                    serverUrl = { preferences.getServerUrl() },
+                    userAgent = { settings.userAgentString }
+                )
             )
             feedRefresher = FeedRefresher(
                 webView = binding.webView,
@@ -70,7 +107,7 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
         // Enable cookie persistence
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
-            setAcceptThirdPartyCookies(binding.webView, true)
+            setAcceptThirdPartyCookies(binding.webView, false)
 
             // Handle authentication cookie persistence based on user preference
             if (!preferences.isPersistAuthEnabled()) {
@@ -137,6 +174,7 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
             // Show settings if no URL is configured
             showSettingsForFirstTime()
         } else {
+            requestedUrl = serverUrl
             binding.webView.loadUrl(serverUrl)
         }
     }
@@ -182,8 +220,11 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
                 ) { result ->
                     // If result is "true", we handled back within the SPA, do nothing more
                     // If result is "false", we're at the top level and should exit
-                    if (result == "false" || result == null) {
-                        finish()
+                    if (result == "true") {
+                        // Back was handled within the SPA, nothing more to do
+                    } else {
+                        // At the top level: keep the app's state and background it
+                        moveTaskToBack(true)
                     }
                 }
             }
@@ -194,10 +235,10 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
         super.onResume()
         binding.webView.onResume()
 
-        // Reload if URL was changed in settings
-        val currentUrl = binding.webView.url
+        // Load the URL if it has never been requested (first launch) or was
+        // changed in Settings; avoids a double load on the first onResume.
         val configuredUrl = preferences.getServerUrl()
-        if (currentUrl != null && !currentUrl.startsWith(configuredUrl)) {
+        if (configuredUrl.isNotBlank() && configuredUrl != requestedUrl) {
             loadYarrUrl()
         }
     }
@@ -214,6 +255,9 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
     }
 
     override fun onDestroy() {
+        // Never leave the WebView with an unanswered file chooser callback.
+        fileChooserCallback?.onReceiveValue(null)
+        fileChooserCallback = null
         binding.webView.destroy()
         super.onDestroy()
     }

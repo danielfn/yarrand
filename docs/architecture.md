@@ -14,33 +14,37 @@ The app follows a **simplified MVC pattern**:
 
 ## Components
 
-### 1. MainActivity
+### MainActivity
 
 **Purpose**: Main screen that displays the Yarr web interface
 
 **Responsibilities**:
 
 - Initialize and configure WebView
-- Handle navigation (back button)
+- Handle navigation (back button, SPA-aware)
 - Manage toolbar and menu actions
-  - Implement feed refresh via Yarr API and status polling (no pull-to-refresh gesture)
+- Implement feed refresh via the Yarr API with bounded status polling
 - Monitor page loading progress
 - Enforce security constraints (URL filtering)
+- Host the OPML import file chooser and the download listener
 
 **Key Features**:
 
-- `YarrandWebViewClient`: Custom WebViewClient to handle page loading and navigation
-- `YarrandWebChromeClient`: Custom WebChromeClient to show progress and page titles
-- Back button override to navigate within SPA instead of closing app
+- `YarrWebViewClient`: custom WebViewClient handling page loading, navigation and error toasts
+- `YarrWebChromeClient`: custom WebChromeClient showing progress and page titles, and bridging the OPML import file chooser
+- `YarrDownloadListener`: handles attachment downloads (OPML export) via the system DownloadManager
+- Back button override that navigates within the Yarr SPA instead of closing the app
+- `FeedRefresher`: drives feed refresh from the toolbar menu
 
-### 2. SettingsActivity
+### SettingsActivity
 
 **Purpose**: Configuration screen for app settings
 
 **Responsibilities**:
 
-- Display and edit server URL
+- Display and edit the server URL
 - Toggle persistent authentication (Keep me logged in)
+- Toggle blocking of external links (default: blocked)
 - Allow self-signed certificates (for localhost / trusted dev servers)
 - Validate user input
 - Persist settings
@@ -52,7 +56,7 @@ The app follows a **simplified MVC pattern**:
 - URL cannot be empty
 - Trailing slashes are automatically removed
 
-### 3. YarrandPreferences
+### YarrandPreferences
 
 **Purpose**: Centralized preferences management
 
@@ -64,15 +68,78 @@ The app follows a **simplified MVC pattern**:
 
 **Stored Settings**:
 
-- `server_url`: The Yarr server URL
-- `dark_mode`: Boolean flag for forced dark mode
+- `server_url`: The Yarr server URL (normalized origin)
+- `keep_logged_in`: persist authentication cookies across restarts
+- `block_external_links`: refuse navigation outside the configured server (default on)
+- `allow_self_signed`: accept self-signed TLS certificates for trusted hosts (default off)
+
+### YarrWebViewClient
+
+**Purpose**: Controls page loads and navigation decisions
+
+**Responsibilities**:
+
+- Allow navigation only to URLs considered internal by `ServerUrlMatcher`
+- Block or open external links according to the user preference (external links are never loaded in the WebView)
+- Surface main-frame load errors and blocked SSL errors as toasts
+- Conditionally accept self-signed certificates, limited to `localhost`, `127.0.0.1` or the configured server host
+
+### YarrWebChromeClient
+
+**Purpose**: Chrome-level WebView events
+
+**Responsibilities**:
+
+- Report load progress (toolbar progress bar) and page titles
+- Implement `onShowFileChooser` so Yarr's OPML import (`<input type=file>`) opens the system file picker. Any callback still pending from a previous invocation is resolved with `null` before the new one is stored, so the WebView callback is always answered exactly once — including when the picker is cancelled.
+
+### FeedRefresher
+
+**Purpose**: Native feed refresh without a pull-to-refresh gesture
+
+**Responsibilities**:
+
+- POST to the server's refresh endpoint via injected JavaScript
+- Poll the server status endpoint with a bounded number of attempts (no infinite polling)
+- Reload the WebView when the refresh finishes so updated feeds are shown
+- Report start/pending/finished/failed states to the UI through `RefreshCallbacks` toasts
+
+### YarrDownloadListener
+
+**Purpose**: Handle downloads started by the WebView (Yarr's OPML export, served with `Content-Disposition: attachment`)
+
+**Responsibilities**:
+
+- Accept only URLs internal to the configured server; anything else is rejected with a toast and never downloaded
+- Enqueue the download in the system `DownloadManager` with a visible completion notification
+- Save to the app-specific external downloads directory (`Android/data/com.danielfn.yarrand/files/Download/`), which needs no storage permission
+- Derive the file name from the URL path (fallback `yarr.opml`), since a DownloadListener cannot see the Content-Disposition header
+- Copy the session cookie from `CookieManager` and the WebView User-Agent into the request: `DownloadManager` does not use the WebView cookie jar, so without the cookie an authenticated Yarr would return the login page as the `.opml` file
+
+### ServerUrlMatcher
+
+**Purpose**: Decide which URLs belong to the configured Yarr server
+
+**Responsibilities**:
+
+- Compare candidate URLs against the configured server origin
+- Validate that configured URLs use http:// or https://
+
+### JsAssets and assets/js
+
+**Purpose**: Bundled JavaScript helpers injected into the WebView
+
+**Responsibilities**:
+
+- `navigation.js`: finds the current Yarr view (article / article list / feeds) by label text and `#app` class strategies, and clicks the appropriate in-page back button so the Android back gesture maps to in-app navigation
+- `refresh.js`: starts a feed refresh and polls status with bounded attempts
 
 ## Data Flow
 
 ```text
 User Action → Activity → YarrandPreferences → SharedPreferences
-                ↓
-            WebView (loads Yarr)
+                 ↓
+             WebView (loads Yarr)
 ```
 
 ### Startup Flow
@@ -99,10 +166,33 @@ User Action → Activity → YarrandPreferences → SharedPreferences
 ### Navigation Flow
 
 1. User presses back button
-2. MainActivity.onBackPressed() called
-3. Check if WebView.canGoBack()
-4. If true → WebView.goBack()
-5. If false → Exit app (super.onBackPressed())
+2. `onBackPressedDispatcher` invokes the registered callback
+3. `navigation.js` is injected into the WebView to find the current Yarr view
+4. If a view above the feeds root is active, the script clicks the matching in-page back button (navigation handled inside the SPA)
+5. If the script reports the root view, the app calls `moveTaskToBack(true)` so the app state is kept and the app is backgrounded instead of being destroyed
+
+### Refresh Flow
+
+1. User taps the toolbar refresh action
+2. `FeedRefresher` injects `refresh.js`, which POSTs to the refresh endpoint
+3. The script polls the status endpoint with a bounded number of attempts until `running` reaches `0`
+4. Status changes are reported to the UI as toasts via `AndroidRefreshStatus` bridging
+5. On completion the WebView reloads to display updated feeds
+6. All requests use relative URLs resolved against the configured server
+
+### OPML Import Flow (file chooser)
+
+1. User taps Yarr's import button, which triggers `<input type=file>`
+2. `YarrWebChromeClient.onShowFileChooser` resolves any pending callback with `null`, stores the new callback in MainActivity and launches the system file picker via `ActivityResultContracts`
+3. The selected file is parsed with `FileChooserParams.parseResult` and delivered to the WebView so the multipart upload proceeds
+4. If the picker is cancelled or the launch fails, the callback is answered with `null` so a subsequent import works immediately
+
+### OPML Export Flow (download)
+
+1. Yarr serves `/opml/export` with `Content-Disposition: attachment`
+2. The WebView routes it to `YarrDownloadListener`
+3. The listener checks the URL is internal, attaches the session cookie and the WebView User-Agent, and enqueues a DownloadManager request to the app-specific external downloads directory
+4. A completion notification appears; toasts report start/failure
 
 ## WebView Configuration
 
@@ -128,27 +218,21 @@ allowContentAccess = false       // Prevent content:// URLs
 mixedContentMode = MIXED_CONTENT_COMPATIBILITY_MODE
 ```
 
-### Feed refresh and JS integration
-
-Feed refresh is implemented by POSTing to `/api/feeds/refresh` and then polling `/api/status`. The app injects a small JavaScript helper to start the refresh and monitor status. When the `running` value reaches `0` the WebView reloads to display updated feeds.
-
-The back navigation handler uses JavaScript injection to detect the SPA view (article / articles list / feeds) and programmatically clicks the appropriate in-page back button so the Android back gesture maps to in-app navigation.
-
 ### Cookie Management
 
 ```kotlin
 CookieManager.setAcceptCookie(true)
-CookieManager.setAcceptThirdPartyCookies(webView, true)
+CookieManager.setAcceptThirdPartyCookies(webView, false)   // first-party only
 ```
 
-Cookies are persisted to support the "Keep me logged in" setting. When enabled the app calls `CookieManager.flush()` during lifecycle pause to persist cookies; when disabled the app clears cookies on startup.
+Cookies are persisted to support the "Keep me logged in" setting. When enabled the app calls `CookieManager.flush()` during lifecycle pause to persist cookies; when disabled the app clears cookies on startup. Only first-party cookies are accepted.
 
 ## Security Considerations
 
 ### URL Filtering
 
-- Only allows navigation within the configured Yarr server
-- External links are blocked and show a toast message
+- Only allows navigation within the configured Yarr server (origin-based matching via `ServerUrlMatcher`)
+- External links are blocked by default and show a toast message
 - Prevents unintended navigation to malicious sites
 
 ### HTTPS
@@ -160,11 +244,12 @@ Cookies are persisted to support the "Keep me logged in" setting. When enabled t
 Additional behaviour:
 
 - The app includes a setting to allow self-signed TLS certificates for localhost/trusted dev servers. This option is disabled by default and limited to `localhost`, `127.0.0.1` or the configured server host. If disabled, WebView will cancel loads on SSL errors.
+- `android:allowBackup="false"`: app data (including session cookies backups) is excluded from cloud backups and device transfers.
 
-### No JavaScript Interfaces
+### JavaScript Injection
 
-- No @JavascriptInterface methods exposed
-- Prevents potential XSS attacks from web content
+- The app injects small, app-owned scripts from `assets/js` (navigation, refresh) into the page
+- `FeedRefresher` exposes a single, minimal `@JavascriptInterface` bridge (`AndroidRefreshStatus`) whose methods only report refresh status; no general-purpose interface is exposed to web content
 
 ## Resource Structure
 
@@ -176,7 +261,9 @@ res/
 ├── menu/
 │   └── main_menu.xml            # Toolbar menu items
 ├── values/
-│   ├── strings.xml              # All user-facing strings
+│   ├── strings.xml              # Core user-facing strings
+│   ├── strings_refresh.xml      # Refresh toast texts
+│   ├── strings_downloads.xml    # Download toast texts
 │   ├── colors.xml               # App color palette
 │   └── themes.xml               # Material Design theme
 └── mipmap/                      # App launcher icons
@@ -194,7 +281,6 @@ res/
 - **AndroidX**: Core Android libraries
 - **Material Components**: UI components following Material Design
 - **WebKit**: Advanced WebView features
-- **SwipeRefreshLayout**: Pull-to-refresh gesture
 
 ### Build Variants
 
@@ -206,8 +292,7 @@ res/
 ### Unit Tests
 
 - `YarrandPreferences` - preferences management
-- URL validation logic
-- Dark mode detection
+- URL validation and origin matching logic
 
 ### Instrumented Tests
 
@@ -230,9 +315,7 @@ res/
 
 ### Progress Indication
 
-- Horizontal progress bar for page loading
-- Swipe refresh indicator
-- Both automatically hidden when loading completes
+- Horizontal progress bar for page loading, automatically hidden when loading completes
 
 ### Memory Management
 
@@ -245,10 +328,9 @@ res/
 ### Potential Improvements
 
 1. **Service Worker Support**: Enable for offline caching
-2. **JavaScript Bridge**: Add interface for native features (share, notifications)
-3. **Multiple Profiles**: Support multiple Yarr servers
-4. **Background Sync**: Periodic feed checking with notifications
-5. **Custom User Agent**: Identify as Yarrand for server-side customization
+2. **Multiple Profiles**: Support multiple Yarr servers
+3. **Background Sync**: Periodic feed checking with notifications
+4. **Custom User Agent**: Identify as Yarrand for server-side customization
 
 ### Architecture Evolution
 
@@ -264,7 +346,7 @@ As features grow, consider:
 - **Language**: Kotlin
 - **Naming**: camelCase for variables/functions, PascalCase for classes
 - **Comments**: Document non-obvious behavior
-- **String Resources**: All user-facing text in strings.xml
+- **String Resources**: All user-facing text in strings*.xml
 - **Null Safety**: Leverage Kotlin's null safety features
 
 ## License
