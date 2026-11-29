@@ -2,39 +2,23 @@ package com.danielfn.yarrand
 
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.webkit.*
-import android.net.Uri
+import android.webkit.CookieManager
+import android.webkit.WebSettings
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.webkit.WebSettingsCompat
-import androidx.webkit.WebViewFeature
 import com.danielfn.yarrand.databinding.ActivityMainBinding
 
-class MainActivity : AppCompatActivity() {
-    // Interface for JS to call with refresh status
-    inner class RefreshStatusInterface {
-        @android.webkit.JavascriptInterface
-        fun onStatusUpdate(pending: Int) {
-            runOnUiThread {
-                if (pending > 0) {
-                    Toast.makeText(this@MainActivity, "Refreshing feeds... $pending pending", Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(this@MainActivity, "Refreshing finished", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-    }
+class MainActivity : AppCompatActivity(), RefreshCallbacks {
     private lateinit var binding: ActivityMainBinding
     private lateinit var preferences: YarrandPreferences
+    private lateinit var feedRefresher: FeedRefresher
 
-    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -56,9 +40,16 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
         binding.webView.apply {
-            webViewClient = YarrandWebViewClient()
-            webChromeClient = YarrandWebChromeClient()
-            addJavascriptInterface(RefreshStatusInterface(), "AndroidRefreshStatus")
+            webViewClient = createWebViewClient()
+            webChromeClient = YarrWebChromeClient(
+                onProgress = { progress -> binding.progressBar.progress = progress },
+                onTitle = { title -> supportActionBar?.title = title ?: getString(R.string.app_name) }
+            )
+            feedRefresher = FeedRefresher(
+                webView = binding.webView,
+                callbacks = this@MainActivity,
+                serverUrl = { preferences.getServerUrl() }
+            )
 
             settings.apply {
                 javaScriptEnabled = true
@@ -89,49 +80,55 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun refreshYarrFeeds() {
-        // Call the Yarr API to refresh feeds, then poll /api/status until running==0
-        val serverUrl = preferences.getServerUrl()
-        binding.webView.evaluateJavascript("""
-            (function() {
-                function pollStatus() {
-                    fetch('$serverUrl/api/status')
-                        .then(resp => resp.json())
-                        .then(data => {
-                            if (window.AndroidRefreshStatus && typeof window.AndroidRefreshStatus.onStatusUpdate === 'function') {
-                                window.AndroidRefreshStatus.onStatusUpdate(data.running);
-                            }
-                            if (data.running === 0) {
-                                window.location.reload();
-                            } else {
-                                setTimeout(pollStatus, 1000);
-                            }
-                        })
-                        .catch(() => {
-                            setTimeout(pollStatus, 1000);
-                        });
-                }
-                fetch('$serverUrl/api/feeds/refresh', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Requested-By': 'yarr'
-                    }
-                })
-                .then(response => {
-                    if (response.ok) {
-                        pollStatus();
-                    } else {
-                        window.AndroidRefreshComplete && window.AndroidRefreshComplete.onComplete();
-                    }
-                })
-                .catch(error => {
-                    console.error('Refresh failed:', error);
-                    window.AndroidRefreshComplete && window.AndroidRefreshComplete.onComplete();
-                });
-                return true;
-            })();
-        """.trimIndent(), null)
+    private fun createWebViewClient() = YarrWebViewClient(
+        isInternal = { url -> ServerUrlMatcher.isInternal(url, preferences.getServerUrl()) },
+        blockExternal = { preferences.isBlockExternalLinksEnabled() },
+        onExternalBlocked = {
+            Toast.makeText(this, R.string.external_link_blocked, Toast.LENGTH_SHORT).show()
+        },
+        openExternal = { url ->
+            try {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                startActivity(intent)
+            } catch (e: Exception) {
+                Toast.makeText(this, R.string.external_link_open_failed, Toast.LENGTH_SHORT).show()
+            }
+            true
+        },
+        onMainFrameError = { description ->
+            Toast.makeText(
+                this,
+                getString(R.string.error_loading_page, description),
+                Toast.LENGTH_LONG
+            ).show()
+        },
+        onPageStarted = { binding.progressBar.visibility = View.VISIBLE },
+        onPageFinished = { binding.progressBar.visibility = View.GONE },
+        allowSelfSigned = { preferences.isAllowSelfSignedEnabled() },
+        configuredHost = {
+            preferences.getServerUrl().let {
+                if (it.isBlank()) "" else Uri.parse(it).host ?: ""
+            }
+        },
+        onSslErrorBlocked = {
+            Toast.makeText(this, R.string.ssl_error_blocked, Toast.LENGTH_LONG).show()
+        }
+    )
+
+    override fun onStarted() {
+        // refresh request accepted — no toast today, kept as-is
+    }
+
+    override fun onPending(pending: Int) {
+        Toast.makeText(this, getString(R.string.refresh_pending, pending), Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onFinished() {
+        Toast.makeText(this, R.string.refresh_finished, Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onFailed() {
+        // POST failed / network error — no toast today, kept as-is
     }
 
     private fun loadYarrUrl() {
@@ -165,7 +162,7 @@ class MainActivity : AppCompatActivity() {
                 true
             }
             R.id.action_refresh -> {
-                refreshYarrFeeds()
+                feedRefresher.refreshFeeds()
                 true
             }
             R.id.action_home -> {
@@ -180,31 +177,9 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 // Try to navigate back within Yarr's SPA by clicking the appropriate back button
-                binding.webView.evaluateJavascript("""
-                    (function() {
-                        // Helper to check if element is visible
-                        function isVisible(el) {
-                            return el && el.offsetParent !== null;
-                        }
-
-                        // Check if we're in article reading view (close button exists and is visible)
-                        const closeButton = document.querySelector('button[title="Close Article"]');
-                        if (isVisible(closeButton)) {
-                            closeButton.click();
-                            return true;
-                        }
-
-                        // Check if we're in feed articles view (show feeds button exists and is visible)
-                        const showFeedsButton = document.querySelector('button[title="Show Feeds"]');
-                        if (isVisible(showFeedsButton)) {
-                            showFeedsButton.click();
-                            return true;
-                        }
-
-                        // We're in the main feeds list, can't go back further
-                        return false;
-                    })();
-                """.trimIndent()) { result ->
+                binding.webView.evaluateJavascript(
+                    JsAssets.load(this@MainActivity, "navigation.js")
+                ) { result ->
                     // If result is "true", we handled back within the SPA, do nothing more
                     // If result is "false", we're at the top level and should exit
                     if (result == "false" || result == null) {
@@ -241,111 +216,5 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         binding.webView.destroy()
         super.onDestroy()
-    }
-
-    private inner class YarrandWebViewClient : WebViewClient() {
-        override fun shouldOverrideUrlLoading(
-            view: WebView?,
-            request: WebResourceRequest?
-        ): Boolean {
-            val url = request?.url?.toString() ?: return false
-            val serverUrl = preferences.getServerUrl()
-
-            // Only allow navigation within the configured Yarr server
-            return if (url.startsWith(serverUrl)) {
-                false // Let WebView handle it
-            } else {
-                // External links - check preference
-                if (preferences.isBlockExternalLinksEnabled()) {
-                    Toast.makeText(
-                        this@MainActivity,
-                        R.string.external_link_blocked,
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    true // Block the navigation
-                } else {
-                    // Open external link in browser/app
-                    try {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                        startActivity(intent)
-                    } catch (e: Exception) {
-                        Toast.makeText(
-                            this@MainActivity,
-                            R.string.external_link_open_failed,
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                    true // Prevent WebView from loading
-                }
-            }
-        }
-
-        override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-            super.onPageStarted(view, url, favicon)
-            binding.progressBar.visibility = View.VISIBLE
-        }
-
-        override fun onPageFinished(view: WebView?, url: String?) {
-            super.onPageFinished(view, url)
-            binding.progressBar.visibility = View.GONE
-            // Removed swipeRefresh.isRefreshing
-        }
-
-        override fun onReceivedError(
-            view: WebView?,
-            request: WebResourceRequest?,
-            error: WebResourceError?
-        ) {
-            super.onReceivedError(view, request, error)
-            if (request?.isForMainFrame == true) {
-                Toast.makeText(
-                    this@MainActivity,
-                    getString(R.string.error_loading_page, error?.description),
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        }
-
-    override fun onReceivedSslError(view: WebView?, handler: android.webkit.SslErrorHandler?, error: android.net.http.SslError?) {
-            // If the user has enabled allowing self-signed certs, permit it for localhost or the configured host
-            try {
-                val allow = preferences.isAllowSelfSignedEnabled()
-                val sslError = error
-                val sslHandler = handler
-                val urlHost = sslError?.url?.let { android.net.Uri.parse(it).host } ?: ""
-                val configuredHost = preferences.getServerUrl().let {
-                    if (it.isBlank()) "" else android.net.Uri.parse(it).host ?: ""
-                }
-
-                if (allow && (urlHost == "localhost" || urlHost == "127.0.0.1" || urlHost == configuredHost)) {
-                    sslHandler?.proceed()
-                    return
-                }
-            } catch (e: Exception) {
-                // Fall through to cancel below
-            }
-
-            // Default: cancel and show a helpful message
-            try {
-                handler?.cancel()
-            } catch (_: Exception) {}
-            Toast.makeText(
-                this@MainActivity,
-                getString(R.string.ssl_error_blocked),
-                Toast.LENGTH_LONG
-            ).show()
-        }
-    }
-
-    private inner class YarrandWebChromeClient : WebChromeClient() {
-        override fun onProgressChanged(view: WebView?, newProgress: Int) {
-            super.onProgressChanged(view, newProgress)
-            binding.progressBar.progress = newProgress
-        }
-
-        override fun onReceivedTitle(view: WebView?, title: String?) {
-            super.onReceivedTitle(view, title)
-            supportActionBar?.title = title ?: getString(R.string.app_name)
-        }
     }
 }
