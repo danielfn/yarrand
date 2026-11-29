@@ -1,6 +1,7 @@
 package com.danielfn.yarrand
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -8,9 +9,12 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.WebChromeClient
 import android.webkit.WebSettings
+import android.webkit.ValueCallback
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.danielfn.yarrand.databinding.ActivityMainBinding
 
@@ -19,6 +23,15 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
     private lateinit var preferences: YarrandPreferences
     private lateinit var feedRefresher: FeedRefresher
     private var requestedUrl: String? = null
+
+    private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
+    private val fileChooserLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            fileChooserCallback?.onReceiveValue(
+                WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
+            )
+            fileChooserCallback = null
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,7 +57,30 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
             webViewClient = createWebViewClient()
             webChromeClient = YarrWebChromeClient(
                 onProgress = { progress -> binding.progressBar.progress = progress },
-                onTitle = { title -> supportActionBar?.title = title ?: getString(R.string.app_name) }
+                onTitle = { title -> supportActionBar?.title = title ?: getString(R.string.app_name) },
+                onFileChooserPending = { callback ->
+                    // Answer any callback left pending by a previous chooser run
+                    // exactly once, then keep the new one for the launcher result.
+                    fileChooserCallback?.onReceiveValue(null)
+                    fileChooserCallback = callback
+                },
+                showFileChooser = { intent ->
+                    try {
+                        fileChooserLauncher.launch(intent)
+                        true
+                    } catch (e: ActivityNotFoundException) {
+                        fileChooserCallback?.onReceiveValue(null)
+                        fileChooserCallback = null
+                        false
+                    }
+                }
+            )
+            setDownloadListener(
+                YarrDownloadListener(
+                    context = this@MainActivity,
+                    serverUrl = { preferences.getServerUrl() },
+                    userAgent = { settings.userAgentString }
+                )
             )
             feedRefresher = FeedRefresher(
                 webView = binding.webView,
@@ -219,6 +255,9 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
     }
 
     override fun onDestroy() {
+        // Never leave the WebView with an unanswered file chooser callback.
+        fileChooserCallback?.onReceiveValue(null)
+        fileChooserCallback = null
         binding.webView.destroy()
         super.onDestroy()
     }
