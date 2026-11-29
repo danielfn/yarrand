@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- refresh_started / refresh_failed are wired via RefreshCallbacks and used by
-         follow-up tasks; kept for the callback contract without changing current
-         toast behaviour. -->
+    <!-- Toast texts for feed refresh, shown via RefreshCallbacks. -->
     <string name="refresh_started">Refreshing feeds…</string>
     <string name="refresh_pending" tools:ignore="PluralsCandidate">Refreshing feeds… %d pending</string>
     <string name="refresh_finished">Refreshing finished</string>
