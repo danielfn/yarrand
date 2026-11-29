@@ -116,7 +116,7 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
     )
 
     override fun onStarted() {
-        // refresh request accepted — no toast today, kept as-is
+        Toast.makeText(this, R.string.refresh_started, Toast.LENGTH_SHORT).show()
     }
 
     override fun onPending(pending: Int) {
@@ -128,7 +128,7 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
     }
 
     override fun onFailed() {
-        // POST failed / network error — no toast today, kept as-is
+        Toast.makeText(this, R.string.refresh_failed, Toast.LENGTH_SHORT).show()
     }
 
     private fun loadYarrUrl() {

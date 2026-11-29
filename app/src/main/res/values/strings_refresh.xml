@@ -3,8 +3,8 @@
     <!-- refresh_started / refresh_failed are wired via RefreshCallbacks and used by
          follow-up tasks; kept for the callback contract without changing current
          toast behaviour. -->
-    <string name="refresh_started" tools:ignore="UnusedResources">Refreshing feeds…</string>
+    <string name="refresh_started">Refreshing feeds…</string>
     <string name="refresh_pending" tools:ignore="PluralsCandidate">Refreshing feeds… %d pending</string>
     <string name="refresh_finished">Refreshing finished</string>
-    <string name="refresh_failed" tools:ignore="UnusedResources">Refresh failed</string>
+    <string name="refresh_failed">Refresh failed</string>
 </resources>
