@@ -140,7 +140,11 @@ class MainActivity : AppCompatActivity(), RefreshCallbacks {
             ).show()
         },
         onPageStarted = { binding.progressBar.visibility = View.VISIBLE },
-        onPageFinished = { binding.progressBar.visibility = View.GONE },
+        onPageFinished = {
+            binding.progressBar.visibility = View.GONE
+            // Restore a visible scrollbar in article view (WebView hides nested ones)
+            JsAssets.injectCss(binding.webView, "scrollbar.css")
+        },
         allowSelfSigned = { preferences.isAllowSelfSignedEnabled() },
         configuredHost = {
             preferences.getServerUrl().let {

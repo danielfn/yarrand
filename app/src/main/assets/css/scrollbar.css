@@ -1,0 +1,16 @@
+/* Android WebView hides the default scrollbars of nested scrollers
+   (Chromium 40226034), but still renders ::-webkit-scrollbar styling.
+   Yarr scrolls the article inside "#col-item .content". */
+#col-item .content::-webkit-scrollbar {
+    width: 8px;
+}
+
+#col-item .content::-webkit-scrollbar-track {
+    background: rgba(128, 128, 128, 0.25);
+    border-radius: 4px;
+}
+
+#col-item .content::-webkit-scrollbar-thumb {
+    background: rgba(103, 58, 183, 0.8);
+    border-radius: 4px;
+}
